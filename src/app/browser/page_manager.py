@@ -2,6 +2,7 @@ from typing import Literal
 from playwright.async_api import BrowserContext, Page, TimeoutError as PlaywrightTimeoutError, Locator, Error
 from app.core.exception import TimeoutPageError, LocatorNotFoundError, GlobalPageError, NoGoodUrlResponse, PageOrElementIsUndefined
 
+# --------------- Essential ---------------
 async def create_new_page(context : BrowserContext, base_url : str | None = None, default_timeout : int | None = None) -> Page:
     if default_timeout is not None:
         page.set_default_timeout(default_timeout)
@@ -25,13 +26,14 @@ async def page_go_to(page : Page, url : str, timeout : int = 30000, wait_for : s
         raise TimeoutPageError()
     except Error as e:
         raise GlobalPageError(f"Error during oppening url\nUrl : {url}\nError : {e}") from e
- 
+
+# --------------- Get By ---------------
 def get_by_id(page : Page, id : str) -> Locator:
     try:
         locator = page.locator(selector=f"#{id}")
         return locator
-    except LocatorNotFoundError:
-        raise
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when getting by id")
 
 def get_by_class(page : Page, css_class : list[str], tag : str = "") -> Locator:
     try:
@@ -40,22 +42,28 @@ def get_by_class(page : Page, css_class : list[str], tag : str = "") -> Locator:
             selector = selector + f".{c}"
         locator = page.locator(selector=selector)
         return locator
-    except LocatorNotFoundError:
-        raise
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when getting by class")
 
 def get_by_role(page : Page, role : str, name : str) -> Locator:
     try:
         locator = page.get_by_role(role=role, name=name)
         return locator
-    except LocatorNotFoundError:
-        raise
-
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when getting by role")
+    
 def get_by_text(page : Page, text : str, is_exact : bool = True) -> Locator:
     try:
         locator = page.get_by_text(text=text, exact=is_exact)
         return locator
-    except LocatorNotFoundError:
-        raise
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when getting by text")
+
+def get_by_selector(page : Page, selector : str) -> Locator:
+    try:
+        return page.locator(selector=selector)
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when getting by selector")
 
 def get_in_other_element(element : Locator, get_by : Literal["text", "role", "class", "id"], value : str | list[str], tag : str | None) -> Locator:
     try:
@@ -79,6 +87,7 @@ def get_in_other_element(element : Locator, get_by : Literal["text", "role", "cl
     except LocatorNotFoundError:
         raise
 
+# --------------- Get ---------------
 async def get_page_metadata(page : Page) -> dict:
     return {
         "title" : await page.title(),
@@ -111,6 +120,35 @@ async def get_link(page : Page | None, element : Locator | None) -> dict :
     except PlaywrightTimeoutError:
         raise TimeoutPageError("Timeout error when get link")
 
+async def get_all_elements(element : Locator) -> list[Locator]:
+    return await element.all()
+
+async def get_elements_count(element : Locator) -> int:
+    return await element.count()
+
+async def get_nth_element(element : Locator, index : int) -> Locator:
+    try:
+        return await element.nth(index=index)
+    except Exception as e:
+        raise GlobalPageError(f"Error when getting element n°{index}")
+
+async def get_all_texts(element : Locator) -> list[str]:
+    try:
+        texts = []
+        for el in await element.all():
+            texts.append(el.text_content())
+        return texts
+    except PlaywrightTimeoutError:
+        raise GlobalPageError("Timeout error during html")
+
+async def get_page_html(page : Page) -> str:
+    try:
+        return await page.inner_html()
+    except PlaywrightTimeoutError:
+        raise GlobalPageError("Timeout error during html")
+
+
+# --------------- Global ---------------
 async def wait_for_event(page : Page, event : str) -> None:
     try:
         await page.wait_for_event(event=event)
@@ -155,3 +193,38 @@ async def go_to_element(element : Locator) -> None:
         raise TimeoutPageError("Timeout error when go to the element")
     except Exception as e:
         raise GlobalPageError("Error when scrolling to an element") from e
+
+async def select_option(element : Locator, select_value : str) -> None:
+    try:
+        await element.select_option(value=select_value)
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when selecting option")
+    except Exception as e:
+        raise GlobalPageError("Error when selecting option") from e
+
+async def take_screenshot(page : Page, path : str) -> None:
+    try:
+        await page.screenshot(path=path)
+    except Exception as e:
+        raise GlobalPageError("Error when taking a screenshot of the page")
+
+async def hover_element(element : Locator) -> None:
+    try:
+        await element.hover()
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when hover element")
+    except Exception as e:
+        raise GlobalPageError("Error when hober element") from e
+
+# --------------- Condition ---------------
+async def is_element_visible(element : Locator) -> bool:
+    try:
+        return await element.is_visible()
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when checking if element is visible")
+
+async def is_element_enabled(element : Locator) -> bool:
+    try:
+        return await element.is_enabled()
+    except PlaywrightTimeoutError:
+        raise TimeoutPageError("Timeout error when checking if element is enabled")
