@@ -2,11 +2,14 @@
 class TimeoutPageError(Exception):
     pass
 
-class LocatorNotFind(Exception):
+class LocatorNotFoundError(Exception):
     pass
 
 class GlobalPageError(Exception):
     pass
 
 class NoGoodUrlResponse(Exception):
+    pass
+
+class PageOrElementIsUndefined(Exception):
     pass

@@ -8,7 +8,7 @@ async def launch_browser(headless : bool, playwright : Playwright) -> Browser:
     )
     return browser
 
-async def get_browser_context(browser : Browser) -> BrowserContext:
+async def create_browser_context(browser : Browser) -> BrowserContext:
     context = await browser.new_context() 
     return context
 
