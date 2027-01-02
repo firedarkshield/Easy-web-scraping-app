@@ -144,8 +144,10 @@ async def test_get_element_count(page : Page):
 async def test_get_nth_element(page : Page):
     await page.goto(url=book_url)
     element = get_by_class(page=page, css_class=["breadcrumb"], tag="ul")
-    locator = await get_nth_element(element=element, index=1)
-    first_element = element.nth(1)
+    locator = await get_nth_element(element=element, index=0)
+    first_element = element.nth(0)
+    print(await element.count())
+    print(await get_link(element=locator))
     assert await get_link(element=locator) == await get_link(element=first_element)
 
 @pytest.mark.asyncio

@@ -214,7 +214,7 @@ async def hover_element(element : Locator) -> None:
 
 async def wait_for_element(element : Locator, state : str) -> None:
     try:
-        element.wait_for(state=state)
+        await element.wait_for(state=state)
     except Exception as e:
         raise GlobalPageError("Error when waiting element")
 
