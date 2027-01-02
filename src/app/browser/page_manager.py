@@ -45,7 +45,7 @@ def get_by_class(page : Page, css_class : list[str], tag : str = "") -> Locator:
     except Exception as e:
         raise GlobalPageError("Error when getting by class") from e
 
-def get_by_role(page : Page, role : str, name : str) -> Locator:
+def get_by_role(page : Page, role : str, name : str | None = None) -> Locator:
     try:
         locator = page.get_by_role(role=role, name=name)
         return locator
@@ -71,10 +71,10 @@ def get_in_other_element(element : Locator, get_by : Literal["text", "role", "cl
             selector = tag or ""
             for c in value:
                 selector = selector + f".{c}"
-            locator = element.locator(selector=selector)
+            locator = element.locator(selector_or_locator=selector)
 
         elif get_by == "id":
-            locator = element.locator(selector=f"#{value}")
+            locator = element.locator(selector_or_locator=f"#{value}")
 
         elif get_by == "role":
             locator = element.get_by_role(role=value)
@@ -84,13 +84,13 @@ def get_in_other_element(element : Locator, get_by : Literal["text", "role", "cl
 
         return locator
     except Exception as e:
-        raise GlobalPageError("Error when getting in element")
+        raise GlobalPageError("Error when getting in element") from e
 
 # --------------- Get ---------------
 async def get_page_metadata(page : Page) -> dict:
     return {
         "title" : await page.title(),
-        "url" : page.url()
+        "url" : page.url
     }
 
 async def get_element_text(element : Locator) -> str:
@@ -105,7 +105,7 @@ async def get_element_attribute(element : Locator, attribute : str) -> str | Non
     except PlaywrightTimeoutError:
         raise TimeoutPageError("Timeout error when get attribute form element")
 
-async def get_link(page : Page | None, element : Locator | None) -> list :
+async def get_link(page : Page | None = None, element : Locator | None = None) -> list :
     try:
         if not page and not element:
             raise PageOrElementIsUndefined("Page and element are undefined")
@@ -151,7 +151,7 @@ async def wait_for_event(page : Page, event : str) -> None:
     except PlaywrightTimeoutError:
         raise TimeoutPageError(f"Timeout error when waiting for event : {event}")
 
-async def reload_page(page : Page, event : str | None) -> None:
+async def reload_page(page : Page, event : str | None = None) -> None:
     try:
         await page.reload(wait_until=event)
     except PlaywrightTimeoutError:
