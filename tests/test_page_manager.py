@@ -130,8 +130,8 @@ async def test_get_all_element(page : Page):
     await page.goto(url=book_url)
     element = get_by_class(page=page, css_class=["breadcrumb"], tag="ul")
     locator = await get_all_elements(element=element)
-    first_element = element.nth(0)
-    assert await get_element_attribute(element=locator[0], attribute="href") == await get_element_attribute(element=first_element, attribute="href")
+    first_element = element.nth(1)
+    assert await get_link(element=locator[1]) == await get_link(element=first_element)
 
 @pytest.mark.asyncio
 async def test_get_element_count(page : Page):
@@ -144,8 +144,8 @@ async def test_get_element_count(page : Page):
 async def test_get_nth_element(page : Page):
     await page.goto(url=book_url)
     element = get_by_class(page=page, css_class=["breadcrumb"], tag="ul")
-    locator = await get_nth_element(element=element, index=0)
-    first_element = element.nth(0)
+    locator = await get_nth_element(element=element, index=1)
+    first_element = element.nth(1)
     assert await get_link(element=locator) == await get_link(element=first_element)
 
 @pytest.mark.asyncio
@@ -184,18 +184,18 @@ async def test_fill_element(page : Page):
         <input id="test"/>
     """)
     element = get_by_id(page=page, id="test")
-    fill_element(element=element, value="Test")
+    await fill_element(element=element, value="Test")
     assert await element.input_value() == "Test"
 
 @pytest.mark.asyncio
 async def test_screenshot(page : Page):
-    page.goto(url=url)
+    await page.goto(url=url)
     parent_folder = os.path.dirname(os.path.abspath(__file__))
     output_folder = os.path.join(parent_folder, "output")
     path = os.path.join(output_folder, "test.png")
     
-    take_screenshot(page=Page, path=path)
-    assert len(os.listdir(path=output_folder)) == 1
+    await take_screenshot(page=page, path=path)
+    assert os.path.isfile(path=path)
     os.remove(path=path)
 
 @pytest.mark.asyncio
@@ -208,5 +208,5 @@ async def test_select_option(page : Page):
         </select>
     """)
     element=get_by_id(page=page, id="list")
-    await select_option(element=element, select_value="t1")
-    assert await element.input_value() == "t1"
+    await select_option(element=element, select_value="t2")
+    assert await element.input_value() == "t2"
